@@ -225,7 +225,7 @@ def get_citrusdisease7_data_loaders(shuffle=False, batch_size=8):
                                    transform=transforms.Compose([transforms.ToTensor(), normalizer]))
 
     train_loader = DataLoader(train_dataset, batch_size=batch_size,
-                              num_workers=2, drop_last=False, shuffle=shuffle, persistent_workers=True)
+                              num_workers=2, drop_last=False, shuffle=True, persistent_workers=True)
 
     val_dataset = CitrusDisease7('./examples/data/citrusdisease7', pretrain=False, train=False,
                                   transform=transforms.Compose([transforms.ToTensor(), normalizer]))
