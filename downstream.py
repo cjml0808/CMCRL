@@ -16,8 +16,7 @@ import time
 from sklearn.metrics import f1_score, recall_score, precision_score, confusion_matrix
 import copy
 
-from citrus_data import CitrusDisease6
-from citrus_data_7 import CitrusDisease7, CitrusDisease4
+from citrus_data_7 import CitrusDisease7
 from dc import models
 
 import warnings
@@ -48,10 +47,7 @@ def eval(e=10):
     checkpoint_exist = True
     PATH = f"E:/Code/densityclustering-master/copy_of_server/CMCRL/examples/logs/" \
            f"citrus_disease_7_resnet_ibn50a/_citrus_disease_7_4head_512(4wa)_4"
-    # PATH = f"E:/Code/densityclustering-master/Second_work/densityclustering-master/examples/logs/" \
-    #        f"citrus_disease_7_resnet_ibn50a/citrus_disease_7_4head_512(4wa)_0.5_prune(0.5)_1"
-    # PATH = f"E:/Code/sthalles-simclr-master/copy_of_server/sthalles-simclr-master/runs/" \
-    #        f"citrus_disease_7_resnet_ibn50a/dcl_citrus_disease_7_1"
+
     if checkpoint_exist:
         checkpoint = torch.load(os.path.join(PATH, f"model_10_4head_512(4wa).pth.tar"), map_location=device)
         state_dict = checkpoint['state_dict']
@@ -61,8 +57,6 @@ def eval(e=10):
                         level=logging.DEBUG)
     logging.info(f"Using device: {device}")
     logging.info(f"Loading model from the folder {PATH.split('/')[-1]}.")
-    # logging.info(f"Pretraining top1: {checkpoint['top1']}.")
-    # logging.info(f"Pretraining epoch: {checkpoint['epoch']}.")
 
     train_loader, val_loader = get_citrusdisease7_data_loaders()
     k = 5
@@ -100,8 +94,6 @@ def eval(e=10):
 
             logits = model(x_batch)
             loss = criterion(logits, y_batch)
-            # 这里的logits的维度很可能会大于下游任务的标签维数，但是模型在训练过程中学习如何在这个高维空间中表示和区分不同的类别，
-            # 帮助模型将fc层的输出映射到与下游任务相匹配的概率分布上去。此时，输出空间的某些维度会与特定类别相关，而其他维度则变得不那么重要了
             top1 = accuracy(logits, y_batch, topk=(1,))
             batch_size = y_batch.size(0)
             top1_train_accuracy += top1[0] * batch_size
@@ -115,7 +107,7 @@ def eval(e=10):
             optimizer.step()
 
         top1_train_accuracy /= train_samples
-        # 从累加后的混淆矩阵计算指标
+
         TP = np.diag(conf_matrix)
         FP = conf_matrix.sum(axis=0) - TP
         FN = conf_matrix.sum(axis=1) - TP
